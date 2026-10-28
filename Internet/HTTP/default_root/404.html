@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博朋克 · 信号丢失 404</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* ===== 全局重置与赛博基调 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c0f;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            color: #b0f0ff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 1.5rem;
+        }
+
+        /* 扫描线 overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 255, 255, 0.03) 2px,
+                transparent 3px,
+                transparent 5px
+            );
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.5;
+        }
+
+        /* 霓虹光晕暗角 · 404 强化红色警示 */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 15% 20%, rgba(255, 0, 60, 0.18), transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(255, 0, 255, 0.18), transparent 50%),
+                        radial-gradient(circle at 50% 50%, rgba(0, 255, 255, 0.1), transparent 55%);
+            pointer-events: none;
+            z-index: 2;
+            animation: warning-flash 4s infinite;
+        }
+
+        @keyframes warning-flash {
+            0%, 100% { opacity: 1; }
+            45% { opacity: 0.7; }
+            50% { opacity: 1; }
+            55% { opacity: 0.6; }
+            60% { opacity: 1; }
+        }
+
+        /* ===== 主容器 · 404 面板 ===== */
+        .cyber-container {
+            width: 100%;
+            max-width: 680px;
+            position: relative;
+            z-index: 10;
+            background: rgba(8, 12, 18, 0.78);
+            backdrop-filter: blur(8px);
+            border: 2px solid #ff0044;
+            box-shadow: 
+                0 0 25px rgba(255, 0, 68, 0.7),
+                0 0 70px rgba(255, 0, 255, 0.4),
+                inset 0 0 35px rgba(255, 0, 68, 0.2);
+            padding: 3rem 2.5rem;
+            border-radius: 4px;
+            clip-path: polygon(
+                0 30px, 30px 0, 
+                calc(100% - 30px) 0, 100% 30px, 
+                100% calc(100% - 30px), calc(100% - 30px) 100%, 
+                30px 100%, 0 calc(100% - 30px)
+            );
+            animation: flicker-error 3s infinite alternate;
+            text-align: center;
+        }
+
+        @keyframes flicker-error {
+            0% { border-color: #ff0044; box-shadow: 0 0 25px #ff0044, 0 0 70px #ff00ff, inset 0 0 35px #ff0044; }
+            50% { border-color: #ff00ff; box-shadow: 0 0 30px #ff00ff, 0 0 80px #ff0044, inset 0 0 40px #ff00ff; }
+            100% { border-color: #ff0044; box-shadow: 0 0 25px #ff0044, 0 0 70px #ff00ff, inset 0 0 35px #ff0044; }
+        }
+
+        /* ===== 状态栏 ===== */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #ff6688;
+            text-shadow: 0 0 8px #ff0044;
+            border-bottom: 1px solid rgba(255, 0, 68, 0.5);
+            padding-bottom: 0.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-bar .err-code {
+            color: #ff0044;
+            font-weight: bold;
+            animation: blink-err 1s step-end infinite;
+        }
+
+        @keyframes blink-err {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ===== 巨大 404 数字 · 故障艺术 ===== */
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .error-code {
+            font-size: clamp(6rem, 22vw, 11rem);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            color: #ff0044;
+            text-shadow: 
+                0.04em 0 0 rgba(0, 255, 255, 0.8),
+                -0.03em -0.06em 0 rgba(255, 0, 255, 0.8),
+                0.03em 0.06em 0 rgba(255, 170, 0, 0.8);
+            animation: glitch-404 2s infinite alternate;
+            line-height: 1;
+            position: relative;
+            z-index: 2;
+            text-transform: uppercase;
+        }
+
+        .error-code::before,
+        .error-code::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .error-code::before {
+            color: #00ffff;
+            text-shadow: -3px 0 #ff00ff;
+            clip-path: polygon(0 0, 100% 0, 100% 42%, 0 42%);
+            transform: translate(-4px, -3px);
+            animation: glitch-404-a 0.7s infinite alternate;
+            z-index: -1;
+        }
+
+        .error-code::after {
+            color: #00ffaa;
+            text-shadow: 3px 0 #ff0044;
+            clip-path: polygon(0 58%, 100% 58%, 100% 100%, 0 100%);
+            transform: translate(4px, 3px);
+            animation: glitch-404-b 0.9s infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes glitch-404 {
+            0% { text-shadow: 0.04em 0 0 #00ffff, -0.03em -0.06em 0 #ff00ff, 0.03em 0.06em 0 #ffaa00; }
+            100% { text-shadow: -0.04em -0.02em 0 #00ffff, 0.03em 0.05em 0 #ff00ff, -0.03em -0.05em 0 #ffaa00; }
+        }
+
+        @keyframes glitch-404-a {
+            0% { transform: translate(-4px, -3px); }
+            100% { transform: translate(4px, 2px); }
+        }
+
+        @keyframes glitch-404-b {
+            0% { transform: translate(4px, 3px); }
+            100% { transform: translate(-4px, -2px); }
+        }
+
+        /* ===== 主标题 ===== */
+        .error-title {
+            font-size: clamp(1.3rem, 5vw, 2rem);
+            font-weight: 900;
+            letter-spacing: 0.35em;
+            color: #ff88ff;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px #ff00ff, 0 0 35px #ff0044;
+            margin-bottom: 1.2rem;
+            animation: pulse-title 2.5s infinite;
+        }
+
+        @keyframes pulse-title {
+            0%, 100% { opacity: 0.9; text-shadow: 0 0 15px #ff00ff, 0 0 35px #ff0044; }
+            50% { opacity: 1; text-shadow: 0 0 25px #ff00ff, 0 0 55px #ff0044, 0 0 80px #00ffff; }
+        }
+
+        /* ===== 副标题/标语 ===== */
+        .sub-tag {
+            font-size: 0.85rem;
+            color: #ff88ff;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            border-top: 1px solid #ff0044;
+            border-bottom: 1px solid #00ffff;
+            padding: 0.7rem 0;
+            margin: 1.5rem 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 68, 0.2), transparent);
+            text-shadow: 0 0 10px #ff0044, 0 0 20px #00ffff;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.8; letter-spacing: 0.4em; }
+            50% { opacity: 1; letter-spacing: 0.45em; }
+            100% { opacity: 0.8; letter-spacing: 0.4em; }
+        }
+
+        /* ===== 终端信息块 ===== */
+        .terminal-box {
+            background: rgba(20, 0, 15, 0.7);
+            border: 1px solid rgba(255, 0, 68, 0.6);
+            padding: 1.5rem 1.8rem;
+            margin: 1.8rem 0;
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.9;
+            color: #b0f0ff;
+            letter-spacing: 0.05em;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            box-shadow: inset 0 0 25px rgba(255, 0, 68, 0.15);
+        }
+
+        .terminal-box .line {
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+        }
+
+        .terminal-box .prompt {
+            color: #ff0044;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ff0044;
+            flex-shrink: 0;
+        }
+
+        .terminal-box .info {
+            color: #00ffff;
+            text-shadow: 0 0 6px #00ffff;
+        }
+
+        .terminal-box .error-text {
+            color: #ff6688;
+            text-shadow: 0 0 8px #ff0044;
+        }
+
+        .terminal-box .cursor-block {
+            display: inline-block;
+            width: 10px;
+            height: 16px;
+            background: #ff0044;
+            vertical-align: middle;
+            margin-left: 6px;
+            animation: blink 1s step-end infinite;
+            box-shadow: 0 0 10px #ff0044;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===== 返回按钮组 ===== */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .cyber-btn {
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            padding: 0.9rem 2rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.25s ease;
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.5),
+                inset 0 0 15px rgba(0, 255, 255, 0.1);
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 68, 0.4), rgba(0, 255, 255, 0.6), transparent);
+            transition: left 0.4s ease;
+        }
+
+        .cyber-btn:hover {
+            background: #ff0044;
+            color: #0a0c0f;
+            border-color: #ff0044;
+            box-shadow: 
+                0 0 35px #ff0044,
+                0 0 70px #00ffff,
+                inset 0 0 25px #00ffff;
+            text-shadow: none;
+            transform: scale(1.03);
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 次要按钮 · 品红 */
+        .cyber-btn.secondary {
+            border-color: #ff00ff;
+            color: #ff88ff;
+            box-shadow: 
+                0 0 15px rgba(255, 0, 255, 0.5),
+                inset 0 0 15px rgba(255, 0, 255, 0.1);
+        }
+
+        .cyber-btn.secondary:hover {
+            background: #00ffff;
+            color: #0a0c0f;
+            border-color: #00ffff;
+            box-shadow: 
+                0 0 35px #00ffff,
+                0 0 70px #ff00ff,
+                inset 0 0 25px #ff00ff;
+        }
+
+        /* ===== 底部状态 ===== */
+        .footer-terminal {
+            margin-top: 2.2rem;
+            border-top: 1px dashed rgba(255, 0, 68, 0.6);
+            padding-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #88ddff;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .status-led {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .led-error {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff0044;
+            box-shadow: 0 0 15px #ff0044, 0 0 30px #ff0044;
+            animation: led-error-pulse 1.2s infinite;
+        }
+
+        @keyframes led-error-pulse {
+            0% { opacity: 0.5; box-shadow: 0 0 10px #ff0044, 0 0 20px #ff0044; }
+            50% { opacity: 1; box-shadow: 0 0 25px #ff0044, 0 0 50px #ff00ff; }
+            100% { opacity: 0.5; box-shadow: 0 0 10px #ff0044, 0 0 20px #ff0044; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .cyber-container {
+                padding: 2rem 1.3rem;
+            }
+            .status-bar {
+                font-size: 0.7rem;
+                letter-spacing: 0.1em;
+            }
+            .terminal-box {
+                padding: 1.2rem 1rem;
+                font-size: 0.85rem;
+            }
+            .btn-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .cyber-btn {
+                text-align: center;
+            }
+            .footer-terminal {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-container">
+
+        <!-- 顶部状态栏 -->
+        <div class="status-bar">
+            <span>SYS.ERROR // <span class="err-code">CONNECTION_LOST</span></span>
+            <span>NODE: 0x00_DEAD</span>
+        </div>
+
+        <!-- 巨型 404 故障数字 -->
+        <div class="glitch-wrapper">
+            <div class="error-code" data-text="404">404</div>
+        </div>
+
+        <!-- 主标题 -->
+        <div class="error-title">信号丢失</div>
+
+        <!-- 副标题 -->
+        <div class="sub-tag">PAGE NOT FOUND // 数据节点不存在</div>
+
+        <!-- 终端信息块 -->
+        <div class="terminal-box">
+            <div class="line">
+                <span class="prompt">></span>
+                <span class="info">正在请求网络资源...</span>
+            </div>
+            <div class="line">
+                <span class="prompt">></span>
+                <span class="error-text">错误: 目标地址无法解析</span>
+            </div>
+            <div class="line">
+                <span class="prompt">></span>
+                <span class="info">诊断: 该数据节点已被移除、重命名或永久离线</span>
+            </div>
+            <div class="line">
+                <span class="prompt">></span>
+                <span class="info">建议: 返回安全区域或检查你的神经链接<span class="cursor-block"></span></span>
+            </div>
+        </div>
+
+        <!-- 返回按钮组 -->
+        <div class="btn-group">
+            <a href="index.html" class="cyber-btn">返回首页</a>
+            <a href="javascript:history.back()" class="cyber-btn secondary">返回上一页</a>
+        </div>
+
+        <!-- 底部状态 -->
+        <div class="footer-terminal">
+            <div class="status-led">
+                <span class="led-error"></span>
+                <span>错误代码 // HTTP 404</span>
+            </div>
+            <div>
+                <span>追踪ID: 0x7F3A_DEAD_END</span>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

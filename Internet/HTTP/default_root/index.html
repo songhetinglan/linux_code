@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博朋克 · 霓虹深渊</title>
+    <!-- 引入等宽字体，增强未来感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* 全局重置 + 赛博基调 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c0f;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            color: #b0f0ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 1.5rem;
+        }
+
+        /* 噪点/扫描线 overlay —— 经典CRT效果 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 255, 255, 0.03) 2px,
+                transparent 3px,
+                transparent 5px
+            );
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.5;
+        }
+
+        /* 霓虹暗角 + 光线 */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(255, 0, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 90% 70%, rgba(0, 255, 255, 0.15), transparent 45%),
+                        radial-gradient(circle at 40% 80%, rgba(255, 100, 0, 0.1), transparent 40%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* 主容器：玻璃态 + 边框发光 */
+        .cyber-container {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            background: rgba(8, 12, 18, 0.65);
+            backdrop-filter: blur(8px);
+            border: 2px solid #00ffff;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.6),
+                0 0 60px rgba(255, 0, 255, 0.3),
+                inset 0 0 30px rgba(0, 255, 255, 0.2);
+            padding: 2rem 2.5rem;
+            border-radius: 4px; /* 硬边风格 */
+            clip-path: polygon(
+                0 20px, 20px 0, 
+                calc(100% - 20px) 0, 100% 20px, 
+                100% calc(100% - 20px), calc(100% - 20px) 100%, 
+                20px 100%, 0 calc(100% - 20px)
+            );
+            animation: flicker 6s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { border-color: #00ffff; box-shadow: 0 0 20px #00ffff, 0 0 60px #ff00ff, inset 0 0 30px #00ffff; }
+            50% { border-color: #ff00ff; box-shadow: 0 0 25px #ff00ff, 0 0 70px #00ffff, inset 0 0 35px #ff00ff; }
+            100% { border-color: #00ffff; box-shadow: 0 0 20px #00ffff, 0 0 60px #ff00ff, inset 0 0 30px #00ffff; }
+        }
+
+        /* 标题区 */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: clamp(3.5rem, 12vw, 7rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            color: #00ffff;
+            text-shadow: 
+                0.05em 0 0 rgba(255, 0, 255, 0.75),
+                -0.025em -0.05em 0 rgba(0, 255, 0, 0.75),
+                0.025em 0.05em 0 rgba(255, 100, 0, 0.75);
+            animation: glitch 1.5s infinite alternate;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            line-height: 1.1;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 错位故障伪元素 */
+        h1::before,
+        h1::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: #00ffff;
+            background: transparent;
+            overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            z-index: -1;
+        }
+
+        h1::before {
+            color: #ff00ff;
+            text-shadow: -2px -2px 0 #00ffff;
+            transform: translate(3px, -3px);
+            animation: glitch-offset 0.8s infinite alternate;
+        }
+
+        h1::after {
+            color: #00ffaa;
+            text-shadow: 2px 2px 0 #ff00ff;
+            transform: translate(-3px, 3px);
+            clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+            animation: glitch-offset2 0.6s infinite alternate;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 #ff00ff, -0.025em -0.05em 0 #00ff00, 0.025em 0.05em 0 #ffaa00; }
+            100% { text-shadow: -0.05em -0.02em 0 #ff00ff, 0.025em 0.05em 0 #00ff00, -0.025em -0.05em 0 #ffaa00; }
+        }
+
+        @keyframes glitch-offset {
+            0% { transform: translate(2px, -2px); }
+            100% { transform: translate(-2px, 2px); }
+        }
+
+        @keyframes glitch-offset2 {
+            0% { transform: translate(-3px, 2px); }
+            100% { transform: translate(3px, -1px); }
+        }
+
+        /* 副标题/标语 */
+        .tagline {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: #ff88ff;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            border-top: 1px solid #ff00ff;
+            border-bottom: 1px solid #00ffff;
+            padding: 0.75rem 0;
+            margin-top: 0.5rem;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.2), transparent);
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.8; letter-spacing: 0.5em; }
+            50% { opacity: 1; letter-spacing: 0.55em; }
+            100% { opacity: 0.8; letter-spacing: 0.5em; }
+        }
+
+        /* 导航栏 */
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem 3rem;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .nav-link {
+            color: #00ffff;
+            text-decoration: none;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+            text-shadow: 0 0 8px #00ffff;
+            background: rgba(0, 255, 255, 0.05);
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .nav-link:hover {
+            color: #0a0c0f;
+            background: #00ffff;
+            border-color: #ff00ff;
+            box-shadow: 0 0 25px #00ffff, 0 0 50px #ff00ff;
+            text-shadow: none;
+            transform: scale(1.05);
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff00ff;
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.2s ease;
+            opacity: 0.3;
+        }
+
+        .nav-link:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* 卡片/内容区域 —— 网格布局 */
+        .grid-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        .panel {
+            background: rgba(10, 15, 25, 0.7);
+            border: 1px solid #00ffff;
+            padding: 2rem 1.5rem;
+            backdrop-filter: blur(5px);
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.3),
+                inset 0 0 15px rgba(255, 0, 255, 0.1);
+            transition: all 0.3s ease;
+            clip-path: polygon(0 15px, 15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff00ff, #00ffff, transparent);
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .panel:hover {
+            background: rgba(20, 30, 45, 0.85);
+            border-color: #ff00ff;
+            box-shadow: 
+                0 0 30px #ff00ff,
+                0 0 60px #00ffff,
+                inset 0 0 25px #ff00ff;
+            transform: translateY(-5px) scale(1.01);
+        }
+
+        .panel h2 {
+            font-size: 2rem;
+            color: #ff88ff;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+            border-bottom: 1px solid #00ffff;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .panel p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #b0f0ff;
+            text-shadow: 0 0 4px #00ffff;
+            margin-bottom: 1.2rem;
+        }
+
+        .panel .btn {
+            display: inline-block;
+            color: #00ffff;
+            text-decoration: none;
+            font-size: 1rem;
+            border: 1px solid #00ffff;
+            padding: 0.6rem 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            background: rgba(0, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            transition: all 0.2s ease;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+
+        .panel .btn:hover {
+            background: #ff00ff;
+            color: #0a0c0f;
+            border-color: #ff00ff;
+            box-shadow: 0 0 30px #ff00ff, 0 0 60px #00ffff;
+            font-weight: bold;
+        }
+
+        /* 底部终端风格 */
+        .footer-terminal {
+            margin-top: 1rem;
+            border-top: 1px dashed #00ffff;
+            padding-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #88ddff;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .blink-cursor {
+            display: inline-block;
+            width: 12px;
+            height: 18px;
+            background: #00ffff;
+            vertical-align: middle;
+            margin-left: 8px;
+            animation: blink 1s step-end infinite;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .status-led {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .led {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #00ffaa;
+            box-shadow: 0 0 15px #00ffaa, 0 0 30px #00ffaa;
+            animation: led-pulse 1.8s infinite;
+        }
+
+        @keyframes led-pulse {
+            0% { opacity: 0.6; box-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa; }
+            50% { opacity: 1; box-shadow: 0 0 20px #00ffaa, 0 0 40px #00ffff; }
+            100% { opacity: 0.6; box-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa; }
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            .cyber-container {
+                padding: 1.5rem 1rem;
+            }
+            nav {
+                gap: 1rem;
+            }
+            .nav-link {
+                font-size: 0.9rem;
+                letter-spacing: 0.15em;
+            }
+            .tagline {
+                letter-spacing: 0.2em;
+            }
+            .footer-terminal {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-container">
+        <!-- 标题区 · 故障艺术 -->
+        <div class="hero">
+            <div class="glitch-wrapper">
+                <h1 data-text="CYBERPUNK">CYBERPUNK</h1>
+            </div>
+            <div class="tagline">NEON // DYSTOPIA // FUTURE</div>
+        </div>
+
+        <!-- 导航链接 -->
+        <nav>
+            <a href="/" class="nav-link">首页</a>
+            <a href="#" class="nav-link">档案</a>
+            <a href="/login.html" class="nav-link">登录</a>
+            <a href="/register.html" class="nav-link">注册</a>
+            <a href="#" class="nav-link">连接</a>
+        </nav>
+
+        <!-- 三张核心卡片 -->
+        <div class="grid-panels">
+            <div class="panel">
+                <h2>神经漫游</h2>
+                <p>接入赛博空间，穿越冰墙与数据堡垒。在霓虹闪烁的矩阵深处，寻找失落的意识碎片。</p>
+                <a href="#" class="btn">接入 ></a>
+            </div>
+            <div class="panel">
+                <h2>义体改造</h2>
+                <p>从强化骨骼到量子处理器，最尖端的街头科技。在这里，人类与机械的界限由你定义。</p>
+                <a href="#" class="btn">升级 ></a>
+            </div>
+            <div class="panel">
+                <h2>黑市情报</h2>
+                <p>企业阴谋、佣兵合约、加密数据。夜之城的秘密只属于敢于深入阴影的人。</p>
+                <a href="#" class="btn">获取 ></a>
+            </div>
+        </div>
+
+        <!-- 底部状态栏（终端风格） -->
+        <div class="footer-terminal">
+            <div class="status-led">
+                <span class="led"></span>
+                <span>SYS.ONLINE // 链接稳定</span>
+            </div>
+            <div>
+                <span>访客ID: 0x7F3A_CYBER</span>
+                <span class="blink-cursor"></span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

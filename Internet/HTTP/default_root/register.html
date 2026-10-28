@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博朋克 · 注册终端</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* ===== 全局重置与赛博基调 (与首页/登录页一致) ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c0f;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            color: #b0f0ff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 1.5rem;
+        }
+
+        /* 扫描线 overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 255, 255, 0.03) 2px,
+                transparent 3px,
+                transparent 5px
+            );
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.5;
+        }
+
+        /* 霓虹光晕暗角 */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 15% 20%, rgba(255, 0, 255, 0.18), transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(0, 255, 255, 0.18), transparent 50%),
+                        radial-gradient(circle at 50% 50%, rgba(255, 100, 0, 0.08), transparent 55%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ===== 主容器 · 注册面板 ===== */
+        .cyber-container {
+            width: 100%;
+            max-width: 560px;
+            position: relative;
+            z-index: 10;
+            background: rgba(8, 12, 18, 0.75);
+            backdrop-filter: blur(8px);
+            border: 2px solid #00ffff;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.6),
+                0 0 60px rgba(255, 0, 255, 0.3),
+                inset 0 0 30px rgba(0, 255, 255, 0.2);
+            padding: 2.5rem 2.2rem;
+            border-radius: 4px;
+            clip-path: polygon(
+                0 25px, 25px 0, 
+                calc(100% - 25px) 0, 100% 25px, 
+                100% calc(100% - 25px), calc(100% - 25px) 100%, 
+                25px 100%, 0 calc(100% - 25px)
+            );
+            animation: flicker 6s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { border-color: #00ffff; box-shadow: 0 0 20px #00ffff, 0 0 60px #ff00ff, inset 0 0 30px #00ffff; }
+            50% { border-color: #ff00ff; box-shadow: 0 0 25px #ff00ff, 0 0 70px #00ffff, inset 0 0 35px #ff00ff; }
+            100% { border-color: #00ffff; box-shadow: 0 0 20px #00ffff, 0 0 60px #ff00ff, inset 0 0 30px #00ffff; }
+        }
+
+        /* ===== 标题区 ===== */
+        .register-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 7.5vw, 3rem);
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            color: #00ffff;
+            text-shadow: 
+                0.05em 0 0 rgba(255, 0, 255, 0.75),
+                -0.025em -0.05em 0 rgba(0, 255, 0, 0.75),
+                0.025em 0.05em 0 rgba(255, 100, 0, 0.75);
+            animation: glitch 1.5s infinite alternate;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1::before,
+        h1::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: #00ffff;
+            background: transparent;
+            overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            z-index: -1;
+        }
+
+        h1::before {
+            color: #ff00ff;
+            text-shadow: -2px -2px 0 #00ffff;
+            transform: translate(3px, -3px);
+            animation: glitch-offset 0.8s infinite alternate;
+        }
+
+        h1::after {
+            color: #00ffaa;
+            text-shadow: 2px 2px 0 #ff00ff;
+            transform: translate(-3px, 3px);
+            clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+            animation: glitch-offset2 0.6s infinite alternate;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 #ff00ff, -0.025em -0.05em 0 #00ff00, 0.025em 0.05em 0 #ffaa00; }
+            100% { text-shadow: -0.05em -0.02em 0 #ff00ff, 0.025em 0.05em 0 #00ff00, -0.025em -0.05em 0 #ffaa00; }
+        }
+
+        @keyframes glitch-offset {
+            0% { transform: translate(2px, -2px); }
+            100% { transform: translate(-2px, 2px); }
+        }
+
+        @keyframes glitch-offset2 {
+            0% { transform: translate(-3px, 2px); }
+            100% { transform: translate(3px, -1px); }
+        }
+
+        .sub-tag {
+            font-size: 0.85rem;
+            color: #ff88ff;
+            letter-spacing: 0.45em;
+            text-transform: uppercase;
+            border-top: 1px solid #ff00ff;
+            border-bottom: 1px solid #00ffff;
+            padding: 0.6rem 0;
+            margin-top: 0.8rem;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.2), transparent);
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.8; letter-spacing: 0.45em; }
+            50% { opacity: 1; letter-spacing: 0.5em; }
+            100% { opacity: 0.8; letter-spacing: 0.45em; }
+        }
+
+        /* ===== 表单 ===== */
+        .cyber-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: #ff88ff;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px #ff00ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group label::before {
+            content: '>';
+            color: #00ffff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ffff;
+            animation: blink-arrow 1.2s step-end infinite;
+        }
+
+        @keyframes blink-arrow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .input-group input {
+            background: rgba(0, 20, 30, 0.8);
+            border: 1px solid #00ffff;
+            border-radius: 0;
+            padding: 0.9rem 1rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.1rem;
+            color: #00ffff;
+            letter-spacing: 0.1em;
+            outline: none;
+            box-shadow: 
+                0 0 12px rgba(0, 255, 255, 0.3),
+                inset 0 0 12px rgba(0, 255, 255, 0.1);
+            transition: all 0.25s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            caret-color: #ff00ff;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(0, 255, 255, 0.35);
+            letter-spacing: 0.15em;
+            font-size: 0.95rem;
+        }
+
+        .input-group input:focus {
+            border-color: #ff00ff;
+            box-shadow: 
+                0 0 25px #ff00ff,
+                0 0 50px #00ffff,
+                inset 0 0 20px rgba(255, 0, 255, 0.2);
+            color: #ffffff;
+            background: rgba(20, 5, 25, 0.9);
+        }
+
+        /* 密码强度指示 */
+        .strength-meter {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.3rem;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(0, 255, 255, 0.15);
+            transition: all 0.3s ease;
+            clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+        }
+
+        .strength-bar.active-weak {
+            background: #ff0044;
+            box-shadow: 0 0 12px #ff0044;
+        }
+
+        .strength-bar.active-medium {
+            background: #ffaa00;
+            box-shadow: 0 0 12px #ffaa00;
+        }
+
+        .strength-bar.active-strong {
+            background: #00ffaa;
+            box-shadow: 0 0 12px #00ffaa;
+        }
+
+        .strength-text {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #88ddff;
+            margin-top: 0.2rem;
+        }
+
+        /* 双列表单行 */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        /* 协议勾选 */
+        .terms-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            color: #b0f0ff;
+            text-transform: uppercase;
+            line-height: 1.5;
+            transition: color 0.2s;
+        }
+
+        .terms-label:hover {
+            color: #ff88ff;
+        }
+
+        .terms-label input[type="checkbox"] {
+            appearance: none;
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            border: 1px solid #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+            cursor: pointer;
+            position: relative;
+            clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+            transition: all 0.2s;
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+        }
+
+        .terms-label input[type="checkbox"]:checked {
+            background: #ff00ff;
+            border-color: #ff00ff;
+            box-shadow: 0 0 18px #ff00ff, 0 0 35px #00ffff;
+        }
+
+        .terms-label input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0a0c0f;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .terms-label a {
+            color: #00ffff;
+            text-decoration: none;
+            text-shadow: 0 0 8px #00ffff;
+            border-bottom: 1px dotted #00ffff;
+            transition: all 0.2s;
+        }
+
+        .terms-label a:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 15px #ff00ff, 0 0 30px #00ffff;
+            border-bottom-color: #ff00ff;
+        }
+
+        /* 提交按钮 */
+        .cyber-btn {
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.5),
+                inset 0 0 15px rgba(0, 255, 255, 0.1);
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            position: relative;
+            overflow: hidden;
+            margin-top: 0.3rem;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.4), rgba(0, 255, 255, 0.6), transparent);
+            transition: left 0.4s ease;
+        }
+
+        .cyber-btn:hover {
+            background: #ff00ff;
+            color: #0a0c0f;
+            border-color: #ff00ff;
+            box-shadow: 
+                0 0 35px #ff00ff,
+                0 0 70px #00ffff,
+                inset 0 0 25px #00ffff;
+            text-shadow: none;
+            transform: scale(1.02);
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ===== 底部链接 · 切换登录 ===== */
+        .switch-footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed #00ffff;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #88ddff;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .switch-footer a {
+            color: #ff88ff;
+            text-decoration: none;
+            text-shadow: 0 0 8px #ff00ff;
+            transition: all 0.2s;
+            border-bottom: 1px dotted #ff88ff;
+        }
+
+        .switch-footer a:hover {
+            color: #00ffff;
+            text-shadow: 0 0 15px #00ffff, 0 0 30px #ff00ff;
+            border-bottom-color: #00ffff;
+        }
+
+        .status-led {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ffaa;
+            box-shadow: 0 0 15px #00ffaa, 0 0 30px #00ffaa;
+            animation: led-pulse 1.8s infinite;
+        }
+
+        @keyframes led-pulse {
+            0% { opacity: 0.6; box-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa; }
+            50% { opacity: 1; box-shadow: 0 0 20px #00ffaa, 0 0 40px #00ffff; }
+            100% { opacity: 0.6; box-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa; }
+        }
+
+        .blink-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 16px;
+            background: #00ffff;
+            vertical-align: middle;
+            margin-left: 6px;
+            animation: blink 1s step-end infinite;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .cyber-container {
+                padding: 1.8rem 1.2rem;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .switch-footer {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            .sub-tag {
+                letter-spacing: 0.25em;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-container">
+        <!-- 标题 -->
+        <div class="register-header">
+            <div class="glitch-wrapper">
+                <h1 data-text="REGISTER">REGISTER</h1>
+            </div>
+            <div class="sub-tag">创建身份 // 接入矩阵</div>
+        </div>
+
+        <!-- 注册表单 -->
+        <form class="cyber-form" action="#" method="post" onsubmit="event.preventDefault(); alert('身份数据已写入网络 // 欢迎加入，新漫游者');">
+            <div class="input-group">
+                <label for="reg-id">用户识别码</label>
+                <input type="text" id="reg-id" name="reg-id" placeholder="设定你的网络ID" autocomplete="off" required>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-email">神经邮件地址</label>
+                <input type="email" id="reg-email" name="reg-email" placeholder="name@grid.net" autocomplete="off" required>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="reg-pass">加密密钥</label>
+                    <input type="password" id="reg-pass" name="reg-pass" placeholder="••••••••" required>
+                </div>
+                <div class="input-group">
+                    <label for="reg-pass-confirm">确认密钥</label>
+                    <input type="password" id="reg-pass-confirm" name="reg-pass-confirm" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <!-- 密码强度指示器 -->
+            <div>
+                <div class="strength-meter">
+                    <div class="strength-bar" id="bar1"></div>
+                    <div class="strength-bar" id="bar2"></div>
+                    <div class="strength-bar" id="bar3"></div>
+                    <div class="strength-bar" id="bar4"></div>
+                </div>
+                <div class="strength-text" id="strength-text">密钥强度 // 待评估</div>
+            </div>
+
+            <!-- 用户协议 -->
+            <label class="terms-label">
+                <input type="checkbox" name="terms" required>
+                <span>
+                    我已阅读并同意 <a href="#">《网络接入协议》</a> 与 <a href="#">《数据隐私条款》</a>，
+                    自愿将意识接入赛博空间。
+                </span>
+            </label>
+
+            <button type="submit" class="cyber-btn">创建身份</button>
+        </form>
+
+        <!-- 底部切换 -->
+        <div class="switch-footer">
+            <div class="status-led">
+                <span class="led"></span>
+                <span>注册端口 // 0x9E1B</span>
+            </div>
+            <div>
+                <span>已有身份？</span>
+                <a href="login.html">直接登录</a>
+                <span class="blink-cursor"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 简单的密码强度实时反馈脚本 -->
+    <script>
+        (function() {
+            const passInput = document.getElementById('reg-pass');
+            const bars = [
+                document.getElementById('bar1'),
+                document.getElementById('bar2'),
+                document.getElementById('bar3'),
+                document.getElementById('bar4')
+            ];
+            const strengthText = document.getElementById('strength-text');
+
+            function evaluateStrength(value) {
+                let score = 0;
+                if (value.length >= 6) score++;
+                if (value.length >= 10) score++;
+                if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
+                if (/[0-9]/.test(value)) score++;
+                if (/[^A-Za-z0-9]/.test(value)) score++;
+                return Math.min(score, 4);
+            }
+
+            function updateMeter() {
+                const value = passInput.value;
+                const level = evaluateStrength(value);
+
+                bars.forEach((bar, idx) => {
+                    bar.className = 'strength-bar';
+                    if (idx < level) {
+                        if (level <= 1) bar.classList.add('active-weak');
+                        else if (level <= 2) bar.classList.add('active-medium');
+                        else bar.classList.add('active-strong');
+                    }
+                });
+
+                if (!value) {
+                    strengthText.textContent = '密钥强度 // 待评估';
+                } else if (level <= 1) {
+                    strengthText.textContent = '密钥强度 // 弱 // 建议增加长度';
+                } else if (level === 2) {
+                    strengthText.textContent = '密钥强度 // 中 // 可被破解';
+                } else if (level === 3) {
+                    strengthText.textContent = '密钥强度 // 良 // 基本安全';
+                } else {
+                    strengthText.textContent = '密钥强度 // 强 // 矩阵级加密';
+                }
+            }
+
+            passInput.addEventListener('input', updateMeter);
+            updateMeter();
+        })();
+    </script>
+</body>
+</html>

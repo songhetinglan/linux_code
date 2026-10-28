@@ -1,0 +1,7 @@
+ls -al
+ll
+whoami
+pwd
+ps -axj
+ps -aL
+umask
