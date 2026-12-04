@@ -478,26 +478,61 @@
             <div class="sub-tag">身份验证 // 接入矩阵</div>
         </div>
 
-        <!-- 登录表单 -->
-        <form class="cyber-form" action="#" method="post" onsubmit="event.preventDefault(); alert('登录信号已发送至网络 // 欢迎回来，漫游者');">
+        <!-- ============================================================
+             登录表单
+             action="./default_root/Login"  提交到指定服务
+             ============================================================
+             【方法使用说明】
+
+             默认使用 POST 方法（推荐用于登录，密码等敏感数据不会出现在 URL 中）
+             如需改为 GET 方法，只需把下面 method="post" 改成 method="get"
+             表单数据会以 ?key=value 形式拼接在 URL 后发送到 ./default_root/Login
+
+             当前配置（POST）:
+                method="post"
+                action="./default_root/Login"
+
+             若要使用 GET，请将:
+                <form ... method="post" action="./default_root/Login">
+             改为:
+                <form ... method="get" action="./default_root/Login">
+             ============================================================ -->
+        <form class="cyber-form" 
+              method="post" 
+              action="/Login">
+            <!-- 注意: 本行 method="post" 为默认方式；若需 GET，请在此处修改 -->
+
             <div class="input-group">
                 <label for="login-id">用户识别码</label>
-                <input type="text" id="login-id" name="login-id" placeholder="输入你的网络ID" autocomplete="off" required>
+                <!-- name="username" 后端服务可读取该字段 -->
+                <input type="text" 
+                       id="login-id" 
+                       name="username" 
+                       placeholder="输入你的网络ID" 
+                       autocomplete="off" 
+                       required>
             </div>
 
             <div class="input-group">
                 <label for="login-pass">加密密钥</label>
-                <input type="password" id="login-pass" name="login-pass" placeholder="••••••••••••" required>
+                <!-- name="password" 后端服务可读取该字段 -->
+                <input type="password" 
+                       id="login-pass" 
+                       name="password" 
+                       placeholder="••••••••••••" 
+                       required>
             </div>
 
             <div class="form-options">
                 <label class="checkbox-label">
+                    <!-- name="remember" 勾选状态会一起提交 -->
                     <input type="checkbox" name="remember">
                     <span>记住神经印记</span>
                 </label>
                 <a href="#" class="forgot-link">密钥遗失？</a>
             </div>
 
+            <!-- 提交按钮：点击后按表单 method 与 action 提交 -->
             <button type="submit" class="cyber-btn">接入网络</button>
         </form>
 

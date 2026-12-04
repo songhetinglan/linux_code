@@ -52,27 +52,30 @@ namespace ph
         void service(std::shared_ptr<Socket> ptr)
         {
             std::string inbuff, outbuff;
-            ssize_t n = ptr->Recv(&inbuff);
-            if (n == 0)
+            while (true)
             {
-                LOG(loggrade::INFO) << "client close!";
-                return;
-            }
-            else if (n < 0)
-                return;
-            else
-            {
-                if (_handler != nullptr)
-                    outbuff = _handler(inbuff); // 我们认为读到的是完整请求
-                if (outbuff.empty())
-                    return;
-                n = ptr->Send(outbuff);
-                if (n < 0)
+                ssize_t n = ptr->Recv(&inbuff);
+                if (n == 0)
                 {
-                    LOG(loggrade::ERROR) << "send error";
+                    LOG(loggrade::INFO) << "client close!";
                     return;
                 }
-                outbuff.clear();
+                else if (n < 0)
+                    return;
+                else
+                {
+                    if (_handler != nullptr)
+                        outbuff += _handler(inbuff); // 我们认为读到的是完整请求
+                    if (outbuff.empty())
+                        continue;
+                    n = ptr->Send(outbuff);
+                    if (n < 0)
+                    {
+                        LOG(loggrade::ERROR) << "send error";
+                        continue;
+                    }
+                    outbuff.clear();
+                }
             }
         }
         uint16_t _port;

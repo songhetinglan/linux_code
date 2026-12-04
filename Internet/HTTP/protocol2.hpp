@@ -8,10 +8,6 @@
 #include "log.hpp"
 
 using namespace mylog;
-
-const std::string gfile_path = "./profile.ini";
-const std::string code_desc_path = "./code_desc.txt";
-
 const std::string gsep = "\r\n";
 const std::string space = " ";
 const std::string headersep = ": ";
@@ -19,7 +15,7 @@ const std::string ghttp_version = "HTTP/1.1";
 const std::string default_page = "index.html";
 const std::string g_wwwroot = "./default_root";
 const std::string g_page404 = g_wwwroot + "/404.html";
-const std::string g_code_desc = "./code_desc.ini";
+const std::string g_code_desc = "./code_desc.txt";
 // http协议
 
 /*优化点：
@@ -36,115 +32,6 @@ static std::string trim(const std::string &s)
     size_t end = s.find_last_not_of(" \t\r\n");
     return s.substr(start, end - start + 1);
 }
-
-class Config
-{
-public:
-    static Config *instance()
-    {
-        if (_inst == nullptr)
-        { // 双if判断，提高效率同时保证线程安全
-            // 临界区
-            ph::mutexgraud temp(_inst_lock);
-            if (_inst == nullptr)
-            {
-                // first
-                _inst = new Config();
-            }
-        }
-        return _inst;
-    }
-    ~Config()
-    {
-        if (_inst)
-        { // 双if判断，提高效率同时保证线程安全
-            // 临界区
-            ph::mutexgraud temp(_inst_lock);
-            if (_inst)
-            {
-                delete _inst;
-                _inst = nullptr;
-            }
-        }
-    }
-
-    bool load(const std::string &code_path, const std::string &file_path)
-    {
-        return LoadCodeDesc(code_path) && LoadFile(file_path);
-    }
-
-    bool LoadCodeDesc(const std::string &path)
-    {
-        std::ifstream in(path);
-        if (!in.is_open())
-            return false;
-        std::string line;
-        while (std::getline(in, line))
-        {
-            // 跳过空行和注释
-            if (line.empty() || line[0] == '#')
-                continue;
-            auto pos = line.find('=');
-            if (pos == std::string::npos)
-                continue;
-            std::string key = trim(line.substr(0, pos));
-            std::string val = trim(line.substr(pos + 1));
-            _code_table[std::stoi(key)] = val;
-        }
-        return true;
-    }
-
-    bool LoadFile(const std::string &path)
-    {
-        std::ifstream in(path);
-        if (!in.is_open())
-            return false;
-        std::string line;
-        while (std::getline(in, line))
-        {
-            // 跳过空行和注释
-            if (line.empty() || line[0] == '#')
-                continue;
-            auto pos = line.find('=');
-            if (pos == std::string::npos)
-                continue;
-            std::string key = trim(line.substr(0, pos));
-            std::string val = trim(line.substr(pos + 1));
-            _file_table[key] = val;
-        }
-        return true;
-    }
-
-    std::string get_path(const std::string &key, const std::string &def = "") const
-    {
-        auto it = _file_table.find(key);
-        return it == _file_table.end() ? def : it->second;
-    }
-
-    std::string get_code_desc(int key, const std::string &def = "") const
-    {
-        auto it = _code_table.find(key);
-        return it == _code_table.end() ? def : it->second;
-    }
-
-private:
-    Config(const std::string& code_path = code_desc_path, const std::string &file_path = gfile_path)
-    { 
-        if(!load(code_path, file_path))
-        {
-            LOG(loggrade::ERROR) << "load error, please check your path! ";  
-        }  
-    };
-    // 禁用拷贝，赋值
-    Config &operator=(const Config &) = delete;
-    Config(const Config &) = delete;
-    // add singleton
-    static Config *_inst;
-    static ph::mutex _inst_lock;
-
-    std::unordered_map<int, std::string> _code_table;
-    std::unordered_map<std::string, std::string> _file_table;
-};
 
 // 工具类
 struct Util
@@ -321,32 +208,26 @@ private:
 
     void set_text(const std::string &context, int code)
     {
-        switch (code)
+        switch(code)
         {
-        default:
-            _text = "unknown";
-            break;
-        case 200:
-            _text = context;
-            break;
-        case 404:
-            _text = Util::ReadFile(g_page404).first;
+            default: _text = "unknown"; break;
+            case 200: _text = context; break;
+            case 404: _text = Util::ReadFile(g_page404).first;
         }
     }
 
     bool setting(Request &req)
     {
-        if (!_flag)
-            return false;
+        if(!_flag) return false;
         std::string target = req.get_uri();
         auto result = Util::ReadFile(target);
         _code = result.second;
         _code_description = _table[_code];
 
-        // set headline
+        //set headline
         //...
 
-        // set text
+        //set text
         set_text(result.first, _code);
     }
 
@@ -368,8 +249,10 @@ using response_handler_t = std::function<void(const Response &)>;
 class Protocol
 {
 public:
-    Protocol(task_handler_t handler) : _server_handler(handler), _client_handler(nullptr) {}
-    Protocol(response_handler_t handler) : _server_handler(nullptr), _client_handler(handler) {}
+    Protocol(task_handler_t handler) : _version("1.0"),
+                                       _server_handler(handler), _client_handler(nullptr) {}
+    Protocol(response_handler_t handler) : _version("1.0"),
+                                           _server_handler(nullptr), _client_handler(handler) {}
     std::string packet(const std::string &json_instr)
     {
         //{...} -> len\r\n{...}\r\n
@@ -404,6 +287,14 @@ public:
         pack.erase(0, total);
         return len;
     }
+
+    // std::string handlerHTTP(std::string &seq)
+    // {
+    //     std::string res_line = "http/1.1 200 OK\r\n";
+    //     res_line += "\r\n";//空行必须有
+    //     std::string html = "<html><body><h1>Hello World!</h1></body></html>";
+    //     return res_line + html;
+    // }
 
     std::string handlerHTTP(std::string &req)
     {
@@ -490,6 +381,7 @@ public:
     ~Protocol() = default;
 
 private:
+    std::string _version;
     task_handler_t _server_handler;
     response_handler_t _client_handler;
 };
